@@ -1,0 +1,17 @@
+variable,unit,source,definition
+quarter,calendar quarter,,Quarter the observation refers to.
+bdc_gbp_m,GBP m per quarter,Ofgem energy debt-related costs data,"Bad debt charge: change in provisions plus debts newly written off (Ofgem definition). A flow. Suppliers with at least 100,000 default tariff accounts, all customers."
+debt_admin_gbp_m,GBP m per quarter,Ofgem energy debt-related costs data,"Debt administration costs (legal, field visits, collection agencies and similar)."
+debt_total_gbp_bn,"GBP bn, end of quarter",Ofgem debt and arrears indicators,Total debt and arrears: arrears_gbp_bn plus arrangement_debt_gbp_bn. A stock. Ofgem: customers repaying debt or arrears that had existed for more than 91 days.
+arrears_gbp_bn,"GBP bn, end of quarter",Ofgem debt and arrears indicators,Arrears: customers who owe a debt but have no repayment arrangement in place.
+arrangement_debt_gbp_bn,"GBP bn, end of quarter",Ofgem debt and arrears indicators,"Debt being repaid under a formal arrangement, including prepayment meter customers repaying a debt."
+cap_in_force,0/1,Domestic Gas and Electricity (Tariff Cap) Act 2018,"1 from 2019Q1, when the default tariff cap took effect."
+cap_dual_fuel_gbp,"GBP per customer per year, incl. VAT","Ofgem default tariff cap workbook, sheet 1b","Indicative cap level, typical dual-fuel consumption, direct debit (Other Payment Method), GB average. 2018Q4 is Ofgem's notional pre-cap value."
+drc_gbp,"GBP per customer per year, excl. VAT","Ofgem default tariff cap workbook, sheet 1b","Debt-related cost allowance, shown as its own line only from 2025Q3. Missing before that because debt costs sat inside the operating cost allowance."
+additional_debt_float_gbp,GBP per dual-fuel customer per year,"Ofgem (2026b), para 1.8","Temporary additional debt allowance (the float): GBP 28 from 1 April 2024 to 30 June 2025, otherwise 0."
+debt_allowance_regime,category,scripts/07_map_cap_periods.py,"no_cap, embedded_in_oc, embedded_plus_float or separate_drc."
+epg_binding,0/1,GOV.UK (2022); Ofgem cap levels,1 in quarters when the Energy Price Guarantee set bills below the cap (2022Q4 to 2023Q2).
+cpi_annual_rate_pct,%,ONS series D7G7,"CPI annual inflation rate, quarterly value published by ONS."
+unemployment_rate_pct,%,ONS series MGSX,"Unemployment rate, aged 16+, seasonally adjusted, quarterly value published by ONS."
+gdp_qoq_growth_pct,%,ONS series IHYQ,"Real GDP growth on the previous quarter, chained volume, seasonally adjusted."
+quarter_of_year,1-4,,For quarter dummies. The bad debt charge is seasonal (Ofgem notes it moves with energy use).
