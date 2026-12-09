@@ -1,0 +1,4 @@
+regressor,lags,nobs,sample,F,t_phi,F_5pc_lower,F_5pc_upper,t_5pc_lower,t_5pc_upper,F_10pc_lower,F_10pc_upper,decision_F_5pc,decision_t_5pc,decision_F_10pc
+dDebt,1,30,2019Q1-2026Q2,2.3346,-1.8447,4.8626,5.6018,-2.7353,-3.0706,3.7962,4.4899,no cointegration,no cointegration,no cointegration
+dDebt,2,29,2019Q2-2026Q2,1.8798,-1.7657,4.8267,5.8165,-2.7543,-3.1431,3.7844,4.6041,no cointegration,no cointegration,no cointegration
+dArr,1,30,2019Q1-2026Q2,2.9271,-2.3157,4.8626,5.6018,-2.7353,-3.0706,3.7962,4.4899,no cointegration,no cointegration,no cointegration

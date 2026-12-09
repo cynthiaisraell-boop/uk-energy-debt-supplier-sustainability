@@ -1,0 +1,21 @@
+model,term,coef,se_hac,t,p
+Eq 3.4 Route 1 + allowance,const,110.4444,38.1837,2.8925,0.0038
+Eq 3.4 Route 1 + allowance,BDC_l1,-0.4027,0.1408,-2.8597,0.0042
+Eq 3.4 Route 1 + allowance,X_l1,0.3351,0.1985,1.6876,0.0915
+Eq 3.4 Route 1 + allowance,d2Debt,0.5497,0.1384,3.9709,0.0001
+Eq 3.4 Route 1 + allowance,Allow,2.6769,0.76,3.5224,0.0004
+Eq 3.4 Route 1 + allowance,inter,-0.0114,0.0066,-1.7332,0.0831
+Eq 3.4 Route 1 + allowance,Q1,-131.8638,22.7787,-5.7889,0.0
+Eq 3.4 Route 1 + allowance,Q2,-231.1865,33.1012,-6.9842,0.0
+Eq 3.4 Route 1 + allowance,Q3,-163.0627,37.9405,-4.2979,0.0
+Eq 3.5 Route 2 + allowance,const,154.1016,21.6097,7.1311,0.0
+Eq 3.5 Route 2 + allowance,d2Debt,0.443,0.1205,3.6764,0.0002
+Eq 3.5 Route 2 + allowance,dAllow,2.1439,1.1338,1.8909,0.0586
+Eq 3.5 Route 2 + allowance,d_inter,-0.0022,0.0053,-0.4067,0.6842
+Eq 3.5 Route 2 + allowance,Q1,-187.6494,32.9546,-5.6942,0.0
+Eq 3.5 Route 2 + allowance,Q2,-256.4029,50.044,-5.1235,0.0
+Eq 3.5 Route 2 + allowance,Q3,-144.0739,25.9726,-5.5472,0.0
+"Reduced check, published allowance only",const,6.434,11.4448,0.5622,0.574
+"Reduced check, published allowance only",d2Debt,0.2108,0.0838,2.5167,0.0118
+"Reduced check, published allowance only",dAllow,2.3847,3.7477,0.6363,0.5246
+"Reduced check, published allowance only",d_inter,-0.0075,0.0048,-1.5651,0.1176

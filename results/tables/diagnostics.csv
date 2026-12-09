@@ -1,0 +1,15 @@
+model,nobs,params,df_resid,r2,adj_r2,bg4_p,jb_p,bp_p
+Eq 3.2 Route 1,30,7,23,0.729,0.6583,0.7712,0.2706,0.4766
+Eq 3.3 Route 2,30,5,25,0.674,0.6219,0.4142,0.1541,0.2318
+Eq 3.4,30,9,21,0.7813,0.698,0.3399,0.6589,0.3516
+Eq 3.5,29,7,22,0.6893,0.6046,0.4968,0.1594,0.4645
+Reduced published-only check,16,4,12,0.1152,-0.106,0.2769,0.3643,0.8055
+Robustness: Baseline,30,5,25,0.674,0.6219,0.4142,0.1541,0.2318
+Robustness: Arrears instead of total debt,30,5,25,0.6005,0.5366,0.1698,0.377,0.2151
+Robustness: Extra lag of debt growth,29,6,23,0.6844,0.6158,0.4992,0.2037,0.2282
+Robustness: Step dummy from 2023Q1,30,6,24,0.676,0.6085,0.3708,0.1776,0.4256
+Robustness: Control: unemployment (change),30,6,24,0.6912,0.6269,0.4981,0.2162,0.1088
+Robustness: Control: CPI inflation (change),30,6,24,0.6755,0.6079,0.3019,0.1831,0.2229
+Robustness: Control: cap level (change),30,6,24,0.6791,0.6122,0.2795,0.2551,0.0854
+Robustness: Control: Energy Price Guarantee,30,6,24,0.6858,0.6203,0.2133,0.1994,0.1865
+"Robustness: COVID-19 dummies 2020Q2, 2020Q3",30,7,23,0.6804,0.597,0.5255,0.2357,0.212
