@@ -47,6 +47,7 @@ python scripts/09_unit_root_tests.py
 python scripts/10_download_allowance_sources.py
 python scripts/11_market_models.py
 python scripts/12_british_gas_case.py
+python scripts/13_figures.py
 ```
 
 Scripts 01 to 05 and 10 download data and need an internet connection. The other scripts
@@ -61,6 +62,7 @@ minutes because it simulates the bounds-test critical values.
 | `10_download_allowance_sources.py` | Downloads the Ofgem PDFs behind `data/manual/ofgem_debt_allowances.csv` to `data/raw/ofgem_allowance_sources/`, logs their checksums and checks that every hand-typed value appears in its source |
 | `11_market_models.py` | `results/tables/bounds_test.csv`, `bounds_critical_values.csv`, `engle_granger.csv`, `models_h1.csv`, `models_h2.csv`, `robustness.csv`, `diagnostics.csv` and `market_models_summary.md` |
 | `12_british_gas_case.py` | `data/processed/british_gas_case.csv` and `results/tables/british_gas_case.md` (Centrica receivables-note figures with report and page, compared with the market) |
+| `13_figures.py` | `results/figures/fig4_1_market_series.png` and `fig4_2_british_gas_index.png` (Chapter 4) |
 
 Each download script appends to `DATA_LOG.csv` with the date it was run, so the access date is
 recorded automatically. The ONS script waits between requests because the site rate-limits
