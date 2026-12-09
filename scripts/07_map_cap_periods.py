@@ -13,15 +13,22 @@ Cap periods were six months long until September 2022 and three months long afte
 that. Every period starts on the first day of a quarter, so each calendar quarter
 falls inside exactly one cap period. The script checks this and stops if it fails.
 
-Note on the debt allowance. Until June 2025 the workbook does not show the
-debt-related cost allowance as its own line. Debt costs were part of the operating
-cost allowance (OC), and some periods also have an adjustment allowance (AA). A
-separate debt-related cost line (DRC) starts in July 2025. The additional debt
-allowance of GBP 28 per dual-fuel customer (1 April 2024 to 30 June 2025) is
-taken from Ofgem (2026b), para 1.8, because the workbook does not list it by name.
+Debt allowance (debt_allowance_gbp): GBP per dual-fuel direct debit customer per year,
+on one definition throughout (bad debt + debt administration + working capital).
+  2025Q3 on        published: the DRC line of the cap workbook
+  2022Q2-2025Q2    published: Ofgem (2026e) Table 2.4, Total DD (includes the 2024-25 float)
+  2019Q1-2022Q1    estimated: debt costs were spread over other allowances that mostly
+                   scale with the cap, so the cap-8-to-10b values of Table 2.4 are
+                   regressed on the cap level and extended back (basis = "estimated")
+COVID-19 debt top-ups (2021Q2-2022Q1 and 2023Q2-2024Q1) are then added.
+The transcribed figures and their sources are in data/manual/ofgem_debt_allowances.csv.
+Limits: the estimated quarters have lower cap levels than the fitted ones, so they are an
+extrapolation; Table 2.4 uses 2,700/11,500 kWh while the workbook's typical bill may not;
+and standard credit customers have a larger allowance than direct debit customers.
 """
 import math
 
+import numpy as np
 import openpyxl
 import pandas as pd
 
@@ -37,9 +44,8 @@ FIRST_QUARTER, LAST_QUARTER = "2018Q4", "2026Q4"
 MONTHS = {m: i for i, m in enumerate(
     ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], start=1)}
 
-# Ofgem (2026b) para 1.8: GBP 28 per dual-fuel customer from 1 April 2024,
-# for 12 months, then extended by 3 months to 30 June 2025.
-FLOAT_GBP, FLOAT_FIRST, FLOAT_LAST = 28.0, pd.Period("2024Q2"), pd.Period("2025Q2")
+MANUAL = ROOT / "data" / "manual" / "ofgem_debt_allowances.csv"
+FIT_LAST = pd.Period("2023Q3")              # Ofgem changed its working capital method in October 2023
 CAP_START = pd.Period("2019Q1")             # the cap took effect on 1 January 2019
 SEPARATE_DRC_START = pd.Period("2025Q3")    # first period with a DRC line
 
@@ -106,14 +112,30 @@ def check_periods(table):
         assert next_start == prev_end + 1, f"gap or overlap between {prev_end} and {next_start}"
 
 
-def regime(quarter):
-    if quarter < CAP_START:
-        return "no_cap"
-    if quarter >= SEPARATE_DRC_START:
-        return "separate_drc"
-    if FLOAT_FIRST <= quarter <= FLOAT_LAST:
-        return "embedded_plus_float"
-    return "embedded_in_oc"
+def add_debt_allowance(quarters):
+    """Add the debt allowance in pounds, its basis, and the COVID-19 part of it."""
+    q = quarters.copy()
+    period = q["quarter"].map(lambda x: pd.Period(x, freq="Q"))
+    manual = pd.read_csv(MANUAL)
+    table = manual[manual["item"] == "total"].set_index("quarter")["gbp_per_dual_fuel_customer"]
+    covid = manual[manual["item"] == "covid"].set_index("quarter")["gbp_per_dual_fuel_customer"]
+
+    base = q["quarter"].map(table)
+    cap = q["cap_dual_fuel_excl_vat_gbp"]
+    fit = base.notna() & (period <= FIT_LAST)
+    slope, intercept = np.polyfit(cap[fit], base[fit], 1)
+    error = base[fit] - (intercept + slope * cap[fit])
+    print(f"allowance fit: {intercept:.2f} + {slope:.5f} x cap, {fit.sum()} quarters, "
+          f"largest error GBP {error.abs().max():.2f}")
+
+    estimated = (period >= CAP_START) & (period < pd.Period("2022Q2"))
+    published_drc = period >= SEPARATE_DRC_START
+    base = base.where(~estimated, intercept + slope * cap).where(~published_drc, q["drc_gbp"])
+    q["covid_debt_topup_gbp"] = q["quarter"].map(covid).fillna(0.0)
+    q["debt_allowance_gbp"] = base + q["covid_debt_topup_gbp"]
+    q["debt_allowance_basis"] = np.select(
+        [period < CAP_START, estimated, published_drc], ["no_cap", "estimated", "published_drc"], "published_table")
+    return q
 
 
 def map_to_quarters(table):
@@ -133,8 +155,6 @@ def map_to_quarters(table):
             "aa_gbp": p.get("AA", math.nan),
             "co_gbp": p.get("CO", math.nan),
             "drc_gbp": p.get("DRC", math.nan),
-            "additional_debt_float_gbp": FLOAT_GBP if FLOAT_FIRST <= q <= FLOAT_LAST else 0.0,
-            "debt_allowance_regime": regime(q),
         })
     return pd.DataFrame(rows)
 
@@ -149,12 +169,12 @@ def main():
     periods_out["end_month"] = periods_out["end_month"].astype(str)
     periods_out.round(4).to_csv(OUT / "cap_periods.csv")
 
-    quarters = map_to_quarters(table)
+    quarters = add_debt_allowance(map_to_quarters(table))
     quarters.round(4).to_csv(OUT / "cap_quarters.csv", index=False)
 
     print(f"{len(table)} cap periods, {len(quarters)} quarters mapped ({FIRST_QUARTER} to {LAST_QUARTER})")
     print(quarters[["quarter", "cap_period", "cap_dual_fuel_gbp", "drc_gbp",
-                    "additional_debt_float_gbp", "debt_allowance_regime"]].to_string(index=False))
+                    "covid_debt_topup_gbp", "debt_allowance_gbp", "debt_allowance_basis"]].to_string(index=False))
 
 
 if __name__ == "__main__":

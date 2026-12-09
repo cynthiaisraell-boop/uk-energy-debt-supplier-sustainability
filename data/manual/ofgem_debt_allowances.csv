@@ -1,0 +1,22 @@
+quarter,item,gbp_per_dual_fuel_customer,source,url
+2022Q2,total,22.95,"Ofgem (2026e) Table 2.4, Total DD",https://www.ofgem.gov.uk/sites/default/files/2026-03/Energy-price-cap-review-of-historical-debt-related-costs.pdf
+2022Q3,total,22.95,"Ofgem (2026e) Table 2.4, Total DD",https://www.ofgem.gov.uk/sites/default/files/2026-03/Energy-price-cap-review-of-historical-debt-related-costs.pdf
+2022Q4,total,32.10,"Ofgem (2026e) Table 2.4, Total DD",https://www.ofgem.gov.uk/sites/default/files/2026-03/Energy-price-cap-review-of-historical-debt-related-costs.pdf
+2023Q1,total,36.03,"Ofgem (2026e) Table 2.4, Total DD",https://www.ofgem.gov.uk/sites/default/files/2026-03/Energy-price-cap-review-of-historical-debt-related-costs.pdf
+2023Q2,total,31.15,"Ofgem (2026e) Table 2.4, Total DD",https://www.ofgem.gov.uk/sites/default/files/2026-03/Energy-price-cap-review-of-historical-debt-related-costs.pdf
+2023Q3,total,24.64,"Ofgem (2026e) Table 2.4, Total DD",https://www.ofgem.gov.uk/sites/default/files/2026-03/Energy-price-cap-review-of-historical-debt-related-costs.pdf
+2023Q4,total,24.83,"Ofgem (2026e) Table 2.4, Total DD",https://www.ofgem.gov.uk/sites/default/files/2026-03/Energy-price-cap-review-of-historical-debt-related-costs.pdf
+2024Q1,total,25.40,"Ofgem (2026e) Table 2.4, Total DD",https://www.ofgem.gov.uk/sites/default/files/2026-03/Energy-price-cap-review-of-historical-debt-related-costs.pdf
+2024Q2,total,51.93,"Ofgem (2026e) Table 2.4, Total DD",https://www.ofgem.gov.uk/sites/default/files/2026-03/Energy-price-cap-review-of-historical-debt-related-costs.pdf
+2024Q3,total,51.19,"Ofgem (2026e) Table 2.4, Total DD",https://www.ofgem.gov.uk/sites/default/files/2026-03/Energy-price-cap-review-of-historical-debt-related-costs.pdf
+2024Q4,total,52.54,"Ofgem (2026e) Table 2.4, Total DD",https://www.ofgem.gov.uk/sites/default/files/2026-03/Energy-price-cap-review-of-historical-debt-related-costs.pdf
+2025Q1,total,52.67,"Ofgem (2026e) Table 2.4, Total DD",https://www.ofgem.gov.uk/sites/default/files/2026-03/Energy-price-cap-review-of-historical-debt-related-costs.pdf
+2025Q2,total,53.53,"Ofgem (2026e) Table 2.4, Total DD",https://www.ofgem.gov.uk/sites/default/files/2026-03/Energy-price-cap-review-of-historical-debt-related-costs.pdf
+2021Q2,covid,23.69,"Ofgem (2021a) executive summary",https://www.ofgem.gov.uk/system/files/docs/2021/02/decision_on_the_potential_impact_of_covid-19_on_the_default_tariff_cap.pdf
+2021Q3,covid,23.69,"Ofgem (2021a) executive summary",https://www.ofgem.gov.uk/system/files/docs/2021/02/decision_on_the_potential_impact_of_covid-19_on_the_default_tariff_cap.pdf
+2021Q4,covid,8.86,"Ofgem (2021b) footnotes 5 and 7",https://www.ofgem.gov.uk/sites/default/files/2021-08/Default%20tariff%20cap%20letter%20for%201%20October%202021.pdf
+2022Q1,covid,8.86,"Ofgem (2021b) footnotes 5 and 7",https://www.ofgem.gov.uk/sites/default/files/2021-08/Default%20tariff%20cap%20letter%20for%201%20October%202021.pdf
+2023Q2,covid,12.02,"Ofgem (2023c) para 1.6",https://www.ofgem.gov.uk/sites/default/files/2023-02/Price%20cap%20-%20Decision%20on%20the%20true-up%20process%20for%20COVID-19%20costs.pdf
+2023Q3,covid,12.02,"Ofgem (2023c) para 1.6",https://www.ofgem.gov.uk/sites/default/files/2023-02/Price%20cap%20-%20Decision%20on%20the%20true-up%20process%20for%20COVID-19%20costs.pdf
+2023Q4,covid,12.02,"Ofgem (2023c) para 1.6",https://www.ofgem.gov.uk/sites/default/files/2023-02/Price%20cap%20-%20Decision%20on%20the%20true-up%20process%20for%20COVID-19%20costs.pdf
+2024Q1,covid,12.02,"Ofgem (2023c) para 1.6",https://www.ofgem.gov.uk/sites/default/files/2023-02/Price%20cap%20-%20Decision%20on%20the%20true-up%20process%20for%20COVID-19%20costs.pdf

@@ -12,7 +12,7 @@ The two tests have opposite null hypotheses, so they are read together:
 Rule at the 5% level, applied to each form of a series:
   stationary       ADF rejects and KPSS does not reject
   non-stationary   ADF does not reject and KPSS rejects
-  inconclusive     the two tests agree on neither
+  inconclusive     the two tests disagree
 
 Order of integration:
   I(0)       levels are stationary
@@ -35,13 +35,19 @@ Two extra checks, because the first run showed the debt series still non-station
 after one difference:
   - Second differences are tested, to see whether a series behaves as I(2).
   - Zivot-Andrews test (H0: unit root; alternative: stationary with one break in
-    the intercept at an unknown date). ADF and KPSS both mistake a single break
-    for a unit root, and debt rises sharply from 2023. The test reports the break
-    date it picks. It uses at most 2 lags: with 31 observations more lags leave the
-    test regression rank-deficient.
+    the intercept at an unknown date). It is run with 1 and 2 lags and both
+    p-values are reported, because with 31 observations the result can depend on the
+    lag length. A break is only accepted if the lag lengths agree.
+
+KPSS uses 4 lags. The automatic rule chose up to 29 lags on 30 observations, which
+makes the statistic meaningless.
+
+debt_change_gbp_m is the regressor in the model, so its own order is tested. If the
+debt stock is I(2), its change is I(1).
 """
 import warnings
 
+import numpy as np
 import pandas as pd
 from statsmodels.tools.sm_exceptions import InterpolationWarning
 from statsmodels.tsa.stattools import adfuller, kpss, zivot_andrews
@@ -56,10 +62,13 @@ DATA = ROOT / "data" / "processed" / "quarterly_dataset.csv"
 OUT = ROOT / "results" / "tables"
 ALPHA = 0.05
 MAX_LAG = 4
+KPSS_LAGS = 4
+ZA_LAGS = (1, 2)
 
 VARIABLES = [
     "bdc_gbp_m", "bdc_gbp_m_sa", "debt_admin_gbp_m",
     "debt_total_gbp_bn", "arrears_gbp_bn", "arrangement_debt_gbp_bn",
+    "debt_change_gbp_m", "arrears_change_gbp_m", "debt_allowance_gbp",
     "cap_dual_fuel_gbp", "cpi_annual_rate_pct", "unemployment_rate_pct", "gdp_qoq_growth_pct",
 ]
 
@@ -72,7 +81,7 @@ def adf(series, regression):
 def kpss_test(series, regression):
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always", InterpolationWarning)
-        stat, p, lags, _ = kpss(series, regression=regression, nlags="auto")
+        stat, p, lags, _ = kpss(series, regression=regression, nlags=KPSS_LAGS)
     # statsmodels only tabulates p between 0.01 and 0.10; outside that it returns the bound.
     bound = ""
     if any(issubclass(w.category, InterpolationWarning) for w in caught):
@@ -81,17 +90,17 @@ def kpss_test(series, regression):
 
 
 def za_test(series):
-    """Zivot-Andrews with a break in the intercept. Returns NaNs if it cannot be estimated."""
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        for lags in (2, 1, 0):
-            try:
-                stat, p, _, used_lags, break_idx = zivot_andrews(
-                    series.values, maxlag=lags, regression="c", autolag=None)
-                return {"za_stat": stat, "za_p": p, "za_lags": used_lags, "za_break": series.index[break_idx]}
-            except (ValueError, IndexError, __import__("numpy").linalg.LinAlgError):
-                continue
-    return {"za_stat": float("nan"), "za_p": float("nan"), "za_lags": None, "za_break": ""}
+    """Zivot-Andrews (break in the intercept) at each lag length in ZA_LAGS."""
+    out = {}
+    for lags in ZA_LAGS:
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                _, p, _, _, idx = zivot_andrews(series.values, maxlag=lags, regression="c", autolag=None)
+            out[f"za_p_lag{lags}"], out[f"za_break_lag{lags}"] = p, series.index[idx]
+        except (ValueError, np.linalg.LinAlgError):
+            out[f"za_p_lag{lags}"], out[f"za_break_lag{lags}"] = np.nan, ""
+    return out
 
 
 def verdict(adf_p, kpss_p):
@@ -137,13 +146,10 @@ def order_of_integration(results):
             order = "I(2) by ADF/KPSS"
         else:
             order = "unclear"
-        za = (f"p = {level_row['za_p']:.3f}, break {level_row['za_break']}"
-              if pd.notna(level_row["za_p"]) else "not estimable")
-        if order != "I(0)" and level_row["za_p"] < ALPHA:
-            order += "; stationary around a break (ZA)"
+        za = ", ".join(f"{level_row[f'za_p_lag{k}']:.3f}" for k in ZA_LAGS)
         out.append({"variable": var, "level (c)": level, "level (c + trend)": level_trend,
                     "first difference": diff, "second difference": diff2,
-                    "Zivot-Andrews, level": za, "order": order})
+                    "Zivot-Andrews p, level (1, 2 lags)": za, "order": order})
     return pd.DataFrame(out)
 
 
@@ -169,9 +175,11 @@ def main():
         "# Unit root tests",
         "",
         f"Sample: {df.index[0]} to {df.index[-1]} ({len(df)} quarters). 5% level. "
-        f"ADF lags by AIC, maximum {MAX_LAG}. KPSS lags automatic.",
+        f"ADF lags by AIC, maximum {MAX_LAG}. KPSS lags {KPSS_LAGS}.",
         "",
         to_markdown(summary),
+        "",
+        "The raw bad debt charge (bdc_gbp_m) is distorted by seasonality; use bdc_gbp_m_sa.",
         "",
         "Full statistics: `unit_root_tests.csv`. A KPSS p-value marked `<` or `>` is the",
         "edge of the statsmodels table (0.01 or 0.10), not an exact value.",

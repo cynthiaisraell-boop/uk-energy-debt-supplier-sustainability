@@ -54,6 +54,9 @@ def load_debt():
     # The total should equal the two parts; Ofgem rounds, so allow 0.01bn.
     gap = (df.arrangement_debt_gbp_bn + df.arrears_gbp_bn - df.debt_total_gbp_bn).abs()
     assert (gap <= 0.011).all(), f"debt parts do not add up in {list(gap[gap > 0.011].index)}"
+    # Changes are taken here, before the sample is cut, so 2018Q4 keeps its value.
+    df["debt_change_gbp_m"] = df["debt_total_gbp_bn"].diff() * 1000
+    df["arrears_change_gbp_m"] = df["arrears_gbp_bn"].diff() * 1000
     return df
 
 
@@ -81,7 +84,7 @@ def load_cap():
     cap = pd.read_csv(path)
     cap["quarter"] = cap["quarter"].map(lambda s: pd.Period(s, freq="Q"))
     keep = ["quarter", "cap_in_force", "cap_dual_fuel_gbp", "drc_gbp",
-            "additional_debt_float_gbp", "debt_allowance_regime"]
+            "covid_debt_topup_gbp", "debt_allowance_gbp", "debt_allowance_basis"]
     return cap[keep].set_index("quarter")
 
 
@@ -95,6 +98,9 @@ DICTIONARY = [
      "Total debt and arrears: arrears_gbp_bn plus arrangement_debt_gbp_bn. A stock. Ofgem: customers repaying debt or arrears that had existed for more than 91 days."),
     ("arrears_gbp_bn", "GBP bn, end of quarter", "Ofgem debt and arrears indicators",
      "Arrears: customers who owe a debt but have no repayment arrangement in place."),
+    ("debt_change_gbp_m", "GBP m per quarter", "Calculated",
+     "Change in total debt and arrears on the previous quarter. From 2022Q1 Ofgem rounds the stock to GBP 10m, so changes carry a rounding error of up to GBP 10m."),
+    ("arrears_change_gbp_m", "GBP m per quarter", "Calculated", "Change in arrears on the previous quarter."),
     ("arrangement_debt_gbp_bn", "GBP bn, end of quarter", "Ofgem debt and arrears indicators",
      "Debt being repaid under a formal arrangement, including prepayment meter customers repaying a debt."),
     ("cap_in_force", "0/1", "Domestic Gas and Electricity (Tariff Cap) Act 2018", "1 from 2019Q1, when the default tariff cap took effect."),
@@ -102,10 +108,12 @@ DICTIONARY = [
      "Indicative cap level, typical dual-fuel consumption, direct debit (Other Payment Method), GB average. 2018Q4 is Ofgem's notional pre-cap value."),
     ("drc_gbp", "GBP per customer per year, excl. VAT", "Ofgem default tariff cap workbook, sheet 1b",
      "Debt-related cost allowance, shown as its own line only from 2025Q3. Missing before that because debt costs sat inside the operating cost allowance."),
-    ("additional_debt_float_gbp", "GBP per dual-fuel customer per year", "Ofgem (2026b), para 1.8",
-     "Temporary additional debt allowance (the float): GBP 28 from 1 April 2024 to 30 June 2025, otherwise 0."),
-    ("debt_allowance_regime", "category", "scripts/07_map_cap_periods.py",
-     "no_cap, embedded_in_oc, embedded_plus_float or separate_drc."),
+    ("covid_debt_topup_gbp", "GBP per dual-fuel customer per year", "Ofgem (2021a; 2021b; 2023c)",
+     "COVID-19 debt float and true-up, included in debt_allowance_gbp."),
+    ("debt_allowance_gbp", "GBP per dual-fuel direct debit customer per year", "Ofgem (2026d; 2026e); estimate",
+     "Total debt-related allowance in the cap. Published from 2022Q2, estimated 2019Q1-2022Q1, missing in 2018Q4 (no cap)."),
+    ("debt_allowance_basis", "category", "scripts/07_map_cap_periods.py",
+     "no_cap, estimated, published_table or published_drc."),
     ("epg_binding", "0/1", "GOV.UK (2022); Ofgem cap levels",
      "1 in quarters when the Energy Price Guarantee set bills below the cap (2022Q4 to 2023Q2)."),
     ("cpi_annual_rate_pct", "%", "ONS series D7G7", "CPI annual inflation rate, quarterly value published by ONS."),
@@ -133,7 +141,8 @@ def main():
 
     assert len(df) == EXPECTED_N, f"expected {EXPECTED_N} quarters, got {len(df)}"
     assert list(df.index) == list(pd.period_range(FIRST, LAST, freq="Q")), "quarters are not consecutive"
-    core = [c for c in columns if c != "drc_gbp"]   # drc_gbp is missing before 2025Q3 by design
+    # missing by design: drc_gbp before 2025Q3, debt_allowance_gbp before the cap began
+    core = [c for c in columns if c not in ("drc_gbp", "debt_allowance_gbp")]
     missing = df[core].isna().sum()
     assert missing.sum() == 0, f"missing values:\n{missing[missing > 0]}"
 
@@ -145,7 +154,7 @@ def main():
 
     print(f"quarterly_dataset.csv: {len(df)} quarters, {df.index[0]} to {df.index[-1]}, {df.shape[1]} variables")
     with pd.option_context("display.width", 200, "display.max_columns", 20):
-        print(df[["bdc_gbp_m", "debt_total_gbp_bn", "arrears_gbp_bn", "cap_dual_fuel_gbp",
+        print(df[["bdc_gbp_m", "debt_total_gbp_bn", "debt_change_gbp_m", "debt_allowance_gbp", "cap_dual_fuel_gbp",
                   "epg_binding", "cpi_annual_rate_pct", "unemployment_rate_pct", "gdp_qoq_growth_pct"]].round(2))
 
 

@@ -65,14 +65,9 @@ rapid calls.
   arrears is a stock. Ofgem notes the two can move differently.
 - Ofgem's total debt and arrears has two parts: arrears (no repayment arrangement, £3.76bn in
   2026Q2) and debt being repaid under an arrangement (£1.26bn). The dataset keeps both parts.
-- Until June 2025 the price cap workbook does not show the debt-related cost allowance as its
-  own line, because debt costs sat inside the operating cost allowance. A separate line starts
-  in July 2025. The temporary £28 debt allowance (April 2024 to June 2025) comes from Ofgem's
-  November 2026 decision, para 1.8.
-- Centrica reports annually and at the half year, so British Gas figures give at most 8 annual
-  observations for 2018 to 2025. They are used descriptively, not in a regression.
-- The Ofgem price cap passes efficient debt costs through to customer bills, so cap-related
-  controls are needed in any model.
+- The debt allowance series (GBP per dual-fuel direct debit customer) is published by Ofgem from
+  2022Q2 and estimated for 2019Q1 to 2022Q1. `data/manual/ofgem_debt_allowances.csv` lists the
+  figures copied from Ofgem documents, with sources; script 07 explains the estimate.
 
 ## Licence and attribution
 
