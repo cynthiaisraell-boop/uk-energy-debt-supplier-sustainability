@@ -5,7 +5,8 @@ The project looks at how customer energy debt relates to supplier debt-related c
 GB market, with British Gas (Centrica) as a descriptive case study.
 
 This repository holds the raw data, the scripts that fetch it, a short feasibility check, and
-the scripts that build the quarterly analysis dataset and test each series for unit roots.
+the scripts that build the quarterly analysis dataset, test each series for unit roots,
+estimate the market models and build the British Gas case.
 
 ## What is in the repository
 
@@ -13,6 +14,7 @@ the scripts that build the quarterly analysis dataset and test each series for u
 |---|---|
 | `scripts/` | Python scripts that download and read every source, run in numbered order |
 | `data/raw/` | Every file exactly as downloaded, never edited by hand |
+| `data/manual/` | The one hand-typed file: debt allowance values copied from Ofgem PDF tables (see below) |
 | `data/interim/` | Small outputs created by the scripts (sample sizes, candidate figures from PDFs) |
 | `DATA_LOG.csv` | One row per raw file: series, source, URL, access date and SHA-256 checksum |
 | `notebooks/01_data_feasibility.ipynb` | Loads the data and shows the observation counts used in the proposal |
@@ -42,16 +44,23 @@ python scripts/06_check_sample_sizes.py
 python scripts/07_map_cap_periods.py
 python scripts/08_build_quarterly_dataset.py
 python scripts/09_unit_root_tests.py
+python scripts/10_download_allowance_sources.py
+python scripts/11_market_models.py
+python scripts/12_british_gas_case.py
 ```
 
-Scripts 01 to 05 download data and need an internet connection. Scripts 06 to 09 only
-read the stored raw files, so anyone can rerun them offline.
+Scripts 01 to 05 and 10 download data and need an internet connection. The other scripts
+only read the stored files, so anyone can rerun them offline. Script 11 takes about two
+minutes because it simulates the bounds-test critical values.
 
 | Script | Output |
 |---|---|
 | `07_map_cap_periods.py` | `data/interim/cap_periods.csv` (cap allowance components by cap period) and `data/interim/cap_quarters.csv` (each calendar quarter mapped to its cap period) |
 | `08_build_quarterly_dataset.py` | `data/processed/quarterly_dataset.csv` (31 quarters, 2018Q4 to 2026Q2) and `data/processed/variable_dictionary.csv` |
-| `09_unit_root_tests.py` | `results/tables/unit_root_tests.csv` and `results/tables/unit_root_summary.md` (ADF and KPSS on every continuous variable, levels and first differences) |
+| `09_unit_root_tests.py` | `results/tables/unit_root_tests.csv` and `results/tables/unit_root_summary.md` (ADF and KPSS on every continuous variable, levels and first differences; the raw bad debt charge is also tested with quarter dummies, as in the models) |
+| `10_download_allowance_sources.py` | Downloads the Ofgem PDFs behind `data/manual/ofgem_debt_allowances.csv` to `data/raw/ofgem_allowance_sources/`, logs their checksums and checks that every hand-typed value appears in its source |
+| `11_market_models.py` | `results/tables/bounds_test.csv`, `bounds_critical_values.csv`, `engle_granger.csv`, `models_h1.csv`, `models_h2.csv`, `robustness.csv`, `diagnostics.csv` and `market_models_summary.md` |
+| `12_british_gas_case.py` | `data/processed/british_gas_case.csv` and `results/tables/british_gas_case.md` (Centrica receivables-note figures with report and page, compared with the market) |
 
 Each download script appends to `DATA_LOG.csv` with the date it was run, so the access date is
 recorded automatically. The ONS script waits between requests because the site rate-limits
@@ -66,8 +75,13 @@ rapid calls.
 - Ofgem's total debt and arrears has two parts: arrears (no repayment arrangement, £3.76bn in
   2026Q2) and debt being repaid under an arrangement (£1.26bn). The dataset keeps both parts.
 - The debt allowance series (GBP per dual-fuel direct debit customer) is published by Ofgem from
-  2022Q2 and estimated for 2019Q1 to 2022Q1. `data/manual/ofgem_debt_allowances.csv` lists the
-  figures copied from Ofgem documents, with sources; script 07 explains the estimate.
+  2022Q2 and estimated for 2019Q1 to 2022Q1. Ofgem publishes the 2022Q2 to 2025Q2 values and the
+  COVID-19 top-ups only in PDF tables, so they were typed by hand into
+  `data/manual/ofgem_debt_allowances.csv`, with the source of each value. Script 10 stores those
+  PDFs with checksums and confirms each value appears in its source. Script 07 explains the estimate.
+- The Centrica figures used in the British Gas case are Group-level disclosures from the
+  receivables note (billed receivables coverage and credit losses on downstream energy
+  receivables). The 2018 and 2019 reports do not contain them, so the case covers 2019 to 2025.
 
 ## Licence and attribution
 
