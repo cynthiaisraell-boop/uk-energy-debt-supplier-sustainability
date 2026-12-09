@@ -17,8 +17,11 @@ Sample: 2018Q4 to 2026Q2 (31 quarters). 5% level. ADF lags by AIC, maximum 4. KP
 | cpi_annual_rate_pct | inconclusive | inconclusive | stationary | stationary | 0.600, 0.001 | I(1) |
 | unemployment_rate_pct | inconclusive | inconclusive | stationary | stationary | 0.726, 0.509 | I(1) |
 | gdp_qoq_growth_pct | stationary | stationary | stationary | stationary | 0.000, 0.045 | I(0) |
+| bdc_gbp_m (quarter dummies) | non-stationary | not run | stationary | stationary | nan, nan | I(1) |
 
-The raw bad debt charge (bdc_gbp_m) is distorted by seasonality; use bdc_gbp_m_sa.
+The models use the raw bad debt charge with quarter dummies. The matching test is the
+row 'bdc_gbp_m (quarter dummies)': ADF with Q1-Q3 dummies, and KPSS after removing
+quarter means. The plain bdc_gbp_m row has no seasonal terms and is shown for reference only.
 
 Full statistics: `unit_root_tests.csv`. A KPSS p-value marked `<` or `>` is the
 edge of the statsmodels table (0.01 or 0.10), not an exact value.

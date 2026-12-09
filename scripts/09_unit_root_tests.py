@@ -24,8 +24,13 @@ Choices, stated so they can be defended:
     with 31 observations a longer search leaves too few degrees of freedom.
   - Levels are tested with a constant ("c") as the main test and with a constant
     and trend ("ct") as a check, because debt has a clear upward trend.
-  - The bad debt charge is seasonal. It is also tested after removing quarter
-    means (bdc_gbp_m_sa), because seasonality can distort both tests.
+  - The bad debt charge is seasonal. The models use the raw series (bdc_gbp_m) with
+    quarter dummies, so the test that matches the models is an ADF regression that
+    also contains quarter dummies (adf_seasonal below). The series with quarter means
+    removed (bdc_gbp_m_sa) is reported as well. By the Frisch-Waugh-Lovell theorem,
+    removing quarter means first is the same as putting quarter dummies in a static
+    regression, so the two should agree. The plain ADF on the raw series has no
+    seasonal terms and is misspecified for this series; it is kept only for reference.
   - Dummy variables (cap_in_force, epg_binding) are not tested: unit root tests
     do not apply to 0/1 indicators. drc_gbp has only four observations in the
     sample and is not tested either.
@@ -50,6 +55,8 @@ import warnings
 import numpy as np
 import pandas as pd
 from statsmodels.tools.sm_exceptions import InterpolationWarning
+import statsmodels.api as sm
+from statsmodels.tsa.adfvalues import mackinnonp
 from statsmodels.tsa.stattools import adfuller, kpss, zivot_andrews
 
 # adfuller's return type changes in a later statsmodels release; this script only
@@ -76,6 +83,38 @@ VARIABLES = [
 def adf(series, regression):
     stat, p, lags, nobs, *_ = adfuller(series, maxlag=MAX_LAG, regression=regression, autolag="AIC")
     return {"adf_stat": stat, "adf_p": p, "adf_lags": lags, "nobs": nobs}
+
+
+def adf_seasonal(series, quarter_of_year):
+    """ADF with a constant and Q1-Q3 dummies; lag length by AIC on a common sample.
+
+    Centred seasonal dummies do not change the limiting distribution of the ADF
+    statistic for a unit root at the zero frequency, so the usual constant-only
+    MacKinnon p-values apply.
+    """
+    y = series.astype(float)
+    dy = y.diff()
+    q = pd.get_dummies(quarter_of_year.reindex(y.index), prefix="q", dtype=float)
+    q = (q - q.mean())[["q_1", "q_2", "q_3"]]
+    frame = pd.DataFrame({"dy": dy, "ylag": y.shift(1)})
+    for k in range(1, MAX_LAG + 1):
+        frame[f"dlag{k}"] = dy.shift(k)
+    frame = frame.join(q).dropna()
+    best = None
+    for k in range(MAX_LAG + 1):
+        cols = ["ylag"] + [f"dlag{j}" for j in range(1, k + 1)] + ["q_1", "q_2", "q_3"]
+        res = sm.OLS(frame["dy"], sm.add_constant(frame[cols])).fit()
+        if best is None or res.aic < best[0]:
+            best = (res.aic, k)
+    k = best[1]
+    sample = pd.DataFrame({"dy": dy, "ylag": y.shift(1)})
+    for j in range(1, k + 1):
+        sample[f"dlag{j}"] = dy.shift(j)
+    sample = sample.join(q).dropna()
+    res = sm.OLS(sample["dy"], sm.add_constant(sample.drop(columns="dy"))).fit()
+    stat = res.tvalues["ylag"]
+    return {"adf_stat": stat, "adf_p": mackinnonp(stat, regression="c", N=1),
+            "adf_lags": k, "nobs": int(res.nobs)}
 
 
 def kpss_test(series, regression):
@@ -127,13 +166,29 @@ def run_tests(df):
             if reg == "c" and form in ("level", "first difference"):
                 row.update(za_test(x))
             rows.append(row)
+    # Raw bad debt charge with quarter dummies in the ADF regression (matches the models).
+    s = df["bdc_gbp_m"].dropna()
+    for form, x in [("level", s), ("first difference", s.diff().dropna()),
+                    ("second difference", s.diff().diff().dropna())]:
+        row = {"variable": "bdc_gbp_m (quarter dummies)", "form": form, "deterministics": "c + Q1-Q3"}
+        row.update(adf_seasonal(x, df["quarter_of_year"]))
+        # KPSS on the series after removing quarter means, the equivalent for KPSS.
+        xs = x - x.groupby(df["quarter_of_year"].reindex(x.index)).transform("mean")
+        row.update(kpss_test(xs, "c"))
+        row["verdict"] = verdict(row["adf_p"], row["kpss_p"])
+        if form == "level":
+            row["deterministics"] = "c + Q1-Q3"
+        rows.append(row)
+    # The summary needs a "c + trend" level row; mark it as not run.
+    rows.append({"variable": "bdc_gbp_m (quarter dummies)", "form": "level", "deterministics": "ct",
+                 "verdict": "not run"})
     return pd.DataFrame(rows)
 
 
 def order_of_integration(results):
     out = []
     for var, g in results.groupby("variable", sort=False):
-        level_row = g[(g.form == "level") & (g.deterministics == "c")].iloc[0]
+        level_row = g[(g.form == "level") & (g.deterministics != "ct")].iloc[0]
         level = level_row["verdict"]
         level_trend = g[(g.form == "level") & (g.deterministics == "ct")].iloc[0]["verdict"]
         diff = g[g.form == "first difference"].iloc[0]["verdict"]
@@ -146,7 +201,7 @@ def order_of_integration(results):
             order = "I(2) by ADF/KPSS"
         else:
             order = "unclear"
-        za = ", ".join(f"{level_row[f'za_p_lag{k}']:.3f}" for k in ZA_LAGS)
+        za = ", ".join(f"{level_row.get(f'za_p_lag{k}', np.nan):.3f}" for k in ZA_LAGS)
         out.append({"variable": var, "level (c)": level, "level (c + trend)": level_trend,
                     "first difference": diff, "second difference": diff2,
                     "Zivot-Andrews p, level (1, 2 lags)": za, "order": order})
@@ -179,7 +234,9 @@ def main():
         "",
         to_markdown(summary),
         "",
-        "The raw bad debt charge (bdc_gbp_m) is distorted by seasonality; use bdc_gbp_m_sa.",
+        "The models use the raw bad debt charge with quarter dummies. The matching test is the",
+        "row 'bdc_gbp_m (quarter dummies)': ADF with Q1-Q3 dummies, and KPSS after removing",
+        "quarter means. The plain bdc_gbp_m row has no seasonal terms and is shown for reference only.",
         "",
         "Full statistics: `unit_root_tests.csv`. A KPSS p-value marked `<` or `>` is the",
         "edge of the statsmodels table (0.01 or 0.10), not an exact value.",
