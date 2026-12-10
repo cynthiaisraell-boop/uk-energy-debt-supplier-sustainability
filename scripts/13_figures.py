@@ -5,8 +5,8 @@
 
 Two measures with different units are drawn as two panels, never on twin axes.
 Colours: blue #257de0 and orange #f47230 (validated for colour-vision deficiency).
-The second series is also dashed and every series is labelled directly, so the
-figures still read in greyscale.
+The second series is also dashed, and each two-line panel has a legend showing
+colour, dash and marker together, so the figures still read in greyscale.
 """
 import matplotlib
 
@@ -26,9 +26,8 @@ plt.rcParams.update({
 })
 
 
-def label_end(ax, x, y, text, color):
-    ax.annotate(text, (x, y), xytext=(6, 0), textcoords="offset points", va="center",
-                color=INK, fontsize=8.5)
+def legend(ax, loc="upper left"):
+    ax.legend(loc=loc, frameon=False, fontsize=8.5, handlelength=3, labelcolor=INK)
 
 
 def fig_market():
@@ -39,10 +38,9 @@ def fig_market():
     a1.set_ylabel("£m per quarter")
     a1.set_title("A. Industry bad debt charge", loc="left", fontsize=9.5, color=INK, fontweight="bold")
     a1.set_ylim(0, None)
-    a2.plot(x, d["debt_total_gbp_bn"], color=BLUE, lw=2)
-    a2.plot(x, d["arrears_gbp_bn"], color=ORANGE, lw=2, ls="--")
-    label_end(a2, len(d) - 1, d["debt_total_gbp_bn"].iloc[-1], "Total debt\nand arrears", BLUE)
-    label_end(a2, len(d) - 1, d["arrears_gbp_bn"].iloc[-1], "Arrears only", ORANGE)
+    a2.plot(x, d["debt_total_gbp_bn"], color=BLUE, lw=2, label="Total debt and arrears (solid)")
+    a2.plot(x, d["arrears_gbp_bn"], color=ORANGE, lw=2, ls="--", label="Arrears only (dashed)")
+    legend(a2)
     a2.set_ylabel("£bn, end of quarter")
     a2.set_title("B. Domestic debt and arrears (over 91 days)", loc="left", fontsize=9.5, color=INK,
                  fontweight="bold")
@@ -54,7 +52,7 @@ def fig_market():
                    color="#f2f2f2", zorder=0)
     a1.text(d.index[d["quarter"] == "2022Q4"][0] - 0.3, a1.get_ylim()[1] * 0.97, "EPG", color=MUTED,
             fontsize=8, va="top")
-    a2.set_xlim(-0.5, len(d) + 3.5)
+    a2.set_xlim(-0.5, len(d) - 0.5)
     fig.savefig(OUT / "fig4_1_market_series.png", dpi=200, bbox_inches="tight")
 
 
@@ -63,13 +61,14 @@ def fig_british_gas():
     b = b.drop(index="H1 2026")
     x = [int(p) for p in b.index]
     fig, ax = plt.subplots(figsize=(6.3, 3.0))
-    ax.plot(x, b["centrica_losses_index"], color=BLUE, lw=2, marker="o", ms=4)
-    ax.plot(x, b["market_bdc_index"], color=ORANGE, lw=2, ls="--", marker="s", ms=4)
-    label_end(ax, x[-1], b["centrica_losses_index"].iloc[-1] - 55, "Centrica credit losses,\ndownstream energy", BLUE)
-    label_end(ax, x[-1], b["market_bdc_index"].iloc[-1] + 60, "Market bad debt\ncharge (Ofgem)", ORANGE)
+    ax.plot(x, b["centrica_losses_index"], color=BLUE, lw=2, marker="o", ms=4,
+            label="Centrica credit losses, downstream energy (solid, circles)")
+    ax.plot(x, b["market_bdc_index"], color=ORANGE, lw=2, ls="--", marker="s", ms=4,
+            label="Market bad debt charge, Ofgem (dashed, squares)")
+    legend(ax)
     ax.set_ylabel("Index, 2019 = 100")
-    ax.set_ylim(0, None)
-    ax.set_xlim(x[0] - 0.3, x[-1] + 1.6)
+    ax.set_ylim(0, 650)
+    ax.set_xlim(x[0] - 0.3, x[-1] + 0.3)
     ax.set_xticks(x)
     fig.savefig(OUT / "fig4_2_british_gas_index.png", dpi=200, bbox_inches="tight")
 

@@ -1,0 +1,4 @@
+model,nobs,r2,adj_r2
+Eq 3.3 Route 2,30,0.674,0.6219
+Quarter dummies only (Route 2 sample),30,0.5256,0.4709
+Eq 3.2 Route 1,30,0.729,0.6583

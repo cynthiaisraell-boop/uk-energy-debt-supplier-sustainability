@@ -20,7 +20,7 @@ Critical values simulated for this regression (50,000 replications, seed 2026120
 **Main route: Route 2.**
 
 ## H1
-- Route 2 (Eq 3.3), n = 30: beta on d2Debt = 0.437 (HAC se 0.119, p = 0.000); R2 = 0.674
+- Route 2 (Eq 3.3), n = 30: beta on d2Debt = 0.437 (HAC se 0.119, p = 0.000); R2 = 0.674 (quarter dummies alone, same sample: R2 = 0.526)
 - Route 1 (Eq 3.2), n = 30: phi = -0.363 (HAC se 0.123, p = 0.003); lambda = 0.382 (HAC se 0.208, p = 0.066); omega = 0.574 (HAC se 0.112, p = 0.000); long-run beta = 1.053 (se 0.259)
 
 ## H2

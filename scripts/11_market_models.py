@@ -274,6 +274,15 @@ def main():
     coef_rows.append({"model": "Eq 3.2 Route 1", "term": "long-run beta = -lambda/phi", "coef": lr,
                       "se_hac": lr_se, "t": lr / lr_se, "p": 2 * stats.norm.sf(abs(lr / lr_se))})
     coef_rows += tidy(r2, "Eq 3.3 Route 2")
+    # Same sample as Route 2, quarter dummies only: how much the seasonal pattern explains alone.
+    r_qd, _ = ols(d.loc[f2.index], "dBDC", QD)
+    fit = pd.DataFrame([
+        {"model": "Eq 3.3 Route 2", "nobs": int(r2.nobs), "r2": r2.rsquared, "adj_r2": r2.rsquared_adj},
+        {"model": "Quarter dummies only (Route 2 sample)", "nobs": int(r_qd.nobs),
+         "r2": r_qd.rsquared, "adj_r2": r_qd.rsquared_adj},
+        {"model": "Eq 3.2 Route 1", "nobs": int(r1.nobs), "r2": r1.rsquared, "adj_r2": r1.rsquared_adj},
+    ])
+    fit.round(4).to_csv(OUT / "model_fit.csv", index=False)
     diag_rows += [diagnostics(r1, "Eq 3.2 Route 1"), diagnostics(r2, "Eq 3.3 Route 2")]
     pd.DataFrame(coef_rows).round(4).to_csv(OUT / "models_h1.csv", index=False)
 
@@ -346,7 +355,8 @@ def main():
         "## Engle-Granger check", "", eg.round(3).to_markdown(index=False), "",
         f"**Main route: {main_route}.**", "",
         "## H1",
-        f"- Route 2 (Eq 3.3), n = {int(r2.nobs)}: beta on d2Debt = {line(r2, 'd2Debt')}; R2 = {r2.rsquared:.3f}",
+        f"- Route 2 (Eq 3.3), n = {int(r2.nobs)}: beta on d2Debt = {line(r2, 'd2Debt')}; R2 = {r2.rsquared:.3f} "
+        f"(quarter dummies alone, same sample: R2 = {r_qd.rsquared:.3f})",
         f"- Route 1 (Eq 3.2), n = {int(r1.nobs)}: phi = {line(r1, 'BDC_l1')}; lambda = {line(r1, 'X_l1')}; "
         f"omega = {line(r1, 'd2Debt')}; long-run beta = {lr:.3f} (se {lr_se:.3f})",
         "",
