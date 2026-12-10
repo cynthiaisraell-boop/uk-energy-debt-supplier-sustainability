@@ -201,12 +201,18 @@ def engle_granger(d, debt="dDebt"):
 
 # --------------------------------------------------------------------------- models
 def tidy(res, model, keep=None):
+    """Coefficients with HAC standard errors. p uses the normal approximation (statsmodels HAC
+    default); the 95% interval uses the t distribution with the model's residual df, which is
+    wider and more cautious in samples this small."""
+    tcrit = stats.t.ppf(0.975, res.df_resid)
     rows = []
     for name in res.params.index:
         if keep and name not in keep:
             continue
-        rows.append({"model": model, "term": name, "coef": res.params[name], "se_hac": res.bse[name],
-                     "t": res.tvalues[name], "p": res.pvalues[name]})
+        b, se = res.params[name], res.bse[name]
+        rows.append({"model": model, "term": name, "coef": b, "se_hac": se,
+                     "t": res.tvalues[name], "p": res.pvalues[name], "df_resid": int(res.df_resid),
+                     "ci95_low": b - tcrit * se, "ci95_high": b + tcrit * se})
     return rows
 
 
