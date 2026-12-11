@@ -20,13 +20,13 @@ Critical values simulated for this regression (50,000 replications, seed 2026120
 **Main route: Route 2.**
 
 ## H1
-- Route 2 (Eq 3.3), n = 30: beta on d2Debt = 0.437 (HAC se 0.119, p = 0.000); R2 = 0.674 (quarter dummies alone, same sample: R2 = 0.526)
-- Route 1 (Eq 3.2), n = 30: phi = -0.363 (HAC se 0.123, p = 0.003); lambda = 0.382 (HAC se 0.208, p = 0.066); omega = 0.574 (HAC se 0.112, p = 0.000); long-run beta = 1.053 (se 0.259)
+- Route 2 (Eq 3.3), n = 30: beta on d2Debt = 0.437 (HAC se 0.119, p = 0.001); R2 = 0.674 (quarter dummies alone, same sample: R2 = 0.526)
+- Route 1 (Eq 3.2), n = 30: phi = -0.363 (HAC se 0.123, p = 0.007); lambda = 0.382 (HAC se 0.208, p = 0.079); omega = 0.574 (HAC se 0.112, p = 0.000); long-run beta = 1.053 (se 0.259)
 
 ## H2
-- Eq 3.5, n = 29, 7 parameters: theta = -0.002 (HAC se 0.005, p = 0.684); delta = 2.144 (HAC se 1.134, p = 0.059)
-- Eq 3.4, n = 30, 9 parameters: theta = -0.011 (HAC se 0.007, p = 0.083); long-run theta = -0.0283
-- Reduced published-only check, n = 16 (2022Q3-2026Q2), 4 parameters, 12 residual df: theta = -0.008 (HAC se 0.005, p = 0.118)
+- Eq 3.5, n = 29, 7 parameters: theta = -0.002 (HAC se 0.005, p = 0.688); delta = 2.144 (HAC se 1.134, p = 0.072)
+- Eq 3.4, n = 30, 9 parameters: theta = -0.011 (HAC se 0.007, p = 0.098); long-run theta = -0.0283
+- Reduced published-only check, n = 16 (2022Q3-2026Q2), 4 parameters, 12 residual df: theta = -0.008 (HAC se 0.005, p = 0.144)
 - (Full Eq 3.5 on the published sample would have n = 16, 7 parameters, 9 residual df; not used.)
 - Allowance mean used for centring: GBP 35.03
 
@@ -34,15 +34,15 @@ Critical values simulated for this regression (50,000 replications, seed 2026120
 
 | check                           |   nobs |   coef |   se_hac |     p | sign   |
 |:--------------------------------|-------:|-------:|---------:|------:|:-------|
-| Baseline                        |     30 |  0.437 |    0.119 | 0     | +      |
-| Arrears instead of total debt   |     30 |  0.384 |    0.157 | 0.014 | +      |
-| Extra lag of debt growth        |     29 |  0.388 |    0.12  | 0.001 | +      |
-| Step dummy from 2023Q1          |     30 |  0.434 |    0.12  | 0     | +      |
+| Baseline                        |     30 |  0.437 |    0.119 | 0.001 | +      |
+| Arrears instead of total debt   |     30 |  0.384 |    0.157 | 0.022 | +      |
+| Extra lag of debt growth        |     29 |  0.388 |    0.12  | 0.004 | +      |
+| Step dummy from 2023Q1          |     30 |  0.434 |    0.12  | 0.001 | +      |
 | Control: unemployment (change)  |     30 |  0.438 |    0.108 | 0     | +      |
-| Control: CPI inflation (change) |     30 |  0.441 |    0.117 | 0     | +      |
-| Control: cap level (change)     |     30 |  0.439 |    0.124 | 0     | +      |
-| Control: Energy Price Guarantee |     30 |  0.426 |    0.122 | 0     | +      |
-| COVID-19 dummies 2020Q2, 2020Q3 |     30 |  0.424 |    0.122 | 0.001 | +      |
+| Control: CPI inflation (change) |     30 |  0.441 |    0.117 | 0.001 | +      |
+| Control: cap level (change)     |     30 |  0.439 |    0.124 | 0.002 | +      |
+| Control: Energy Price Guarantee |     30 |  0.426 |    0.122 | 0.002 | +      |
+| COVID-19 dummies 2020Q2, 2020Q3 |     30 |  0.424 |    0.122 | 0.002 | +      |
 
 ## Diagnostics (p-values: Breusch-Godfrey 4 lags, Jarque-Bera, Breusch-Pagan)
 

@@ -1,21 +1,21 @@
 model,term,coef,se_hac,t,p,df_resid,ci95_low,ci95_high
-Eq 3.4 Route 1 + allowance,const,110.4444,38.1837,2.8925,0.0038,21,31.0371,189.8518
-Eq 3.4 Route 1 + allowance,BDC_l1,-0.4027,0.1408,-2.8597,0.0042,21,-0.6955,-0.1098
-Eq 3.4 Route 1 + allowance,X_l1,0.3351,0.1985,1.6876,0.0915,21,-0.0778,0.7479
-Eq 3.4 Route 1 + allowance,d2Debt,0.5497,0.1384,3.9709,0.0001,21,0.2618,0.8375
-Eq 3.4 Route 1 + allowance,Allow,2.6769,0.76,3.5224,0.0004,21,1.0965,4.2573
-Eq 3.4 Route 1 + allowance,inter,-0.0114,0.0066,-1.7332,0.0831,21,-0.025,0.0023
+Eq 3.4 Route 1 + allowance,const,110.4444,38.1837,2.8925,0.0087,21,31.0371,189.8518
+Eq 3.4 Route 1 + allowance,BDC_l1,-0.4027,0.1408,-2.8597,0.0094,21,-0.6955,-0.1098
+Eq 3.4 Route 1 + allowance,X_l1,0.3351,0.1985,1.6876,0.1063,21,-0.0778,0.7479
+Eq 3.4 Route 1 + allowance,d2Debt,0.5497,0.1384,3.9709,0.0007,21,0.2618,0.8375
+Eq 3.4 Route 1 + allowance,Allow,2.6769,0.76,3.5224,0.002,21,1.0965,4.2573
+Eq 3.4 Route 1 + allowance,inter,-0.0114,0.0066,-1.7332,0.0977,21,-0.025,0.0023
 Eq 3.4 Route 1 + allowance,Q1,-131.8638,22.7787,-5.7889,0.0,21,-179.2347,-84.4929
 Eq 3.4 Route 1 + allowance,Q2,-231.1865,33.1012,-6.9842,0.0,21,-300.0241,-162.3489
-Eq 3.4 Route 1 + allowance,Q3,-163.0627,37.9405,-4.2979,0.0,21,-241.9642,-84.1611
+Eq 3.4 Route 1 + allowance,Q3,-163.0627,37.9405,-4.2979,0.0003,21,-241.9642,-84.1611
 Eq 3.5 Route 2 + allowance,const,154.1016,21.6097,7.1311,0.0,22,109.2859,198.9173
-Eq 3.5 Route 2 + allowance,d2Debt,0.443,0.1205,3.6764,0.0002,22,0.1931,0.6929
-Eq 3.5 Route 2 + allowance,dAllow,2.1439,1.1338,1.8909,0.0586,22,-0.2075,4.4953
-Eq 3.5 Route 2 + allowance,d_inter,-0.0022,0.0053,-0.4067,0.6842,22,-0.0132,0.0089
+Eq 3.5 Route 2 + allowance,d2Debt,0.443,0.1205,3.6764,0.0013,22,0.1931,0.6929
+Eq 3.5 Route 2 + allowance,dAllow,2.1439,1.1338,1.8909,0.0719,22,-0.2075,4.4953
+Eq 3.5 Route 2 + allowance,d_inter,-0.0022,0.0053,-0.4067,0.6881,22,-0.0132,0.0089
 Eq 3.5 Route 2 + allowance,Q1,-187.6494,32.9546,-5.6942,0.0,22,-255.9931,-119.3057
 Eq 3.5 Route 2 + allowance,Q2,-256.4029,50.044,-5.1235,0.0,22,-360.1878,-152.618
 Eq 3.5 Route 2 + allowance,Q3,-144.0739,25.9726,-5.5472,0.0,22,-197.9377,-90.2101
-"Reduced check, published allowance only",const,6.434,11.4448,0.5622,0.574,12,-18.502,31.3701
-"Reduced check, published allowance only",d2Debt,0.2108,0.0838,2.5167,0.0118,12,0.0283,0.3933
-"Reduced check, published allowance only",dAllow,2.3847,3.7477,0.6363,0.5246,12,-5.7809,10.5502
-"Reduced check, published allowance only",d_inter,-0.0075,0.0048,-1.5651,0.1176,12,-0.018,0.003
+"Reduced check, published allowance only",const,6.434,11.4448,0.5622,0.5843,12,-18.502,31.3701
+"Reduced check, published allowance only",d2Debt,0.2108,0.0838,2.5167,0.0271,12,0.0283,0.3933
+"Reduced check, published allowance only",dAllow,2.3847,3.7477,0.6363,0.5365,12,-5.7809,10.5502
+"Reduced check, published allowance only",d_inter,-0.0075,0.0048,-1.5651,0.1435,12,-0.018,0.003

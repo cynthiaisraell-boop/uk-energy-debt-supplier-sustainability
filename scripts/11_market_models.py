@@ -51,7 +51,8 @@ from common import ROOT
 
 DATA = ROOT / "data" / "processed" / "quarterly_dataset.csv"
 OUT = ROOT / "results" / "tables"
-HAC = {"cov_type": "HAC", "cov_kwds": {"maxlags": 3}}
+# use_t: p-values from the t distribution with the residual df, not the normal approximation.
+HAC = {"cov_type": "HAC", "cov_kwds": {"maxlags": 3}, "use_t": True}
 NSIM = 50_000
 SEED = 20261209
 QD = ["Q1", "Q2", "Q3"]
@@ -201,9 +202,8 @@ def engle_granger(d, debt="dDebt"):
 
 # --------------------------------------------------------------------------- models
 def tidy(res, model, keep=None):
-    """Coefficients with HAC standard errors. p uses the normal approximation (statsmodels HAC
-    default); the 95% interval uses the t distribution with the model's residual df, which is
-    wider and more cautious in samples this small."""
+    """Coefficients with HAC standard errors. p-values and 95% intervals both use the t
+    distribution with the model's residual df."""
     tcrit = stats.t.ppf(0.975, res.df_resid)
     rows = []
     for name in res.params.index:
@@ -278,7 +278,7 @@ def main():
     lr, lr_se = long_run(r1)
     coef_rows += tidy(r1, "Eq 3.2 Route 1")
     coef_rows.append({"model": "Eq 3.2 Route 1", "term": "long-run beta = -lambda/phi", "coef": lr,
-                      "se_hac": lr_se, "t": lr / lr_se, "p": 2 * stats.norm.sf(abs(lr / lr_se))})
+                      "se_hac": lr_se, "t": lr / lr_se, "p": 2 * stats.t.sf(abs(lr / lr_se), r1.df_resid)})
     coef_rows += tidy(r2, "Eq 3.3 Route 2")
     # Same sample as Route 2, quarter dummies only: how much the seasonal pattern explains alone.
     r_qd, _ = ols(d.loc[f2.index], "dBDC", QD)
@@ -336,7 +336,7 @@ def main():
         if main_route == "Route 1":
             res, frame = route1(d_rb, kw.get("debt", "dDebt"), kw.get("d2", "d2Debt"), kw.get("extra", ()))
             b, se = long_run(res)
-            p = 2 * stats.norm.sf(abs(b / se))
+            p = 2 * stats.t.sf(abs(b / se), res.df_resid)
         else:
             res, frame = route2(d_rb, kw.get("d2", "d2Debt"), kw.get("extra", ()))
             term = kw.get("d2", "d2Debt")
